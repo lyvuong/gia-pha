@@ -224,6 +224,8 @@
     "missingTitle": "No death date recorded ({{count}})",
     "missingHint": "If they have passed away, open them and add the date of death so their giỗ shows up above.",
     "addDate": "Add date",
+    "paternal": "Paternal {{relation}}",
+    "maternal": "Maternal {{relation}}",
     "empty": "No one has a recorded date of death yet.",
     "ancestorsOnly": "Only my parents and ancestors up to great-great-grandparents",
     "emptyAncestors": "None of your ancestors up to great-great-grandparents has a recorded date of death.",

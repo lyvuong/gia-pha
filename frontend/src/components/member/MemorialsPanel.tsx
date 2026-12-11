@@ -44,8 +44,18 @@ export function MemorialsPanel({ members, myMember, onSelectMember, onClose }: M
     if (!myMember || member.id === myMember.id) return null
     const kinship = findKinship(members, myMember.id, member.id)
     if (kinship.kind !== 'blood') return null
-    const label = describeBlood(kinship.blood, members, myMember.id, member.id, i18n.language)
-    return label ? label.charAt(0).toUpperCase() + label.slice(1) : null
+    let label = describeBlood(kinship.blood, members, myMember.id, member.id, i18n.language)
+    if (!label) return null
+    // Say which parent's side an ancestor is on (the first step up from me goes through my
+    // father or my mother). Parents need no side, and Vietnamese grandparents already carry
+    // nội/ngoại in their name (ông nội, bà ngoại).
+    const { stepsA, stepsB, pathA } = kinship.blood
+    const parent = stepsB === 0 ? members.find((m) => m.id === pathA[1]) : undefined
+    const minSteps = i18n.language.startsWith('vi') ? 3 : 2
+    if (parent?.gender && stepsA >= minSteps) {
+      label = t(parent.gender === 'male' ? 'memorial.paternal' : 'memorial.maternal', { relation: label })
+    }
+    return label.charAt(0).toUpperCase() + label.slice(1)
   }
 
   function toggleAncestorsOnly(checked: boolean) {
