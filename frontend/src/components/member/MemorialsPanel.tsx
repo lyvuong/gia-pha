@@ -100,11 +100,13 @@ export function MemorialsPanel({ members, myMember, onSelectMember, onClose }: M
                 <button type="button" className="memorial-row" onClick={() => onSelectMember(m.member)}>
                   <Avatar name={m.member.fullName} photoUrl={m.member.photoUrl} size={36} />
                   <span className="memorial-info">
-                    <span className="memorial-name">{m.member.fullName}</span>
-                    {relationOf(m.member) && <span className="memorial-relation">{relationOf(m.member)}</span>}
-                    <span className="memorial-solar">{formatSolar(m.solar)}</span>
+                    <span className="memorial-title">
+                      <span className="memorial-name">{m.member.fullName}</span>
+                      {relationOf(m.member) && <span className="memorial-relation">{relationOf(m.member)}</span>}
+                    </span>
                     <span className="memorial-dates">
-                      {t('memorial.lunarDay', { date: formatDM(m.lunar.day, m.lunar.month) })}
+                      <span className="memorial-solar">{formatSolar(m.solar)}</span>
+                      {` · ${t('memorial.lunarDay', { date: formatDM(m.lunar.day, m.lunar.month) })}`}
                       {m.yearsSince != null && m.yearsSince > 0 && ` · ${t('memorial.years', { count: m.yearsSince })}`}
                     </span>
                   </span>
@@ -125,8 +127,10 @@ export function MemorialsPanel({ members, myMember, onSelectMember, onClose }: M
                 <button type="button" className="memorial-row memorial-row-missing" onClick={() => onSelectMember(member)}>
                   <Avatar name={member.fullName} photoUrl={member.photoUrl} size={36} />
                   <span className="memorial-info">
-                    <span className="memorial-name">{member.fullName}</span>
-                    {relationOf(member) && <span className="memorial-relation">{relationOf(member)}</span>}
+                    <span className="memorial-title">
+                      <span className="memorial-name">{member.fullName}</span>
+                      {relationOf(member) && <span className="memorial-relation">{relationOf(member)}</span>}
+                    </span>
                   </span>
                   <span className="memorial-when">{t('memorial.addDate')}</span>
                 </button>
