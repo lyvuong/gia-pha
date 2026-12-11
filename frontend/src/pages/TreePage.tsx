@@ -440,6 +440,7 @@ export function TreePage() {
         {showingMemorials && (
           <MemorialsPanel
             members={members}
+            myMember={myMember}
             onSelectMember={(m) => {
               setShowingMemorials(false)
               setSelectedMember(m)

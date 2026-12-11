@@ -83,6 +83,29 @@ export function upcomingMemorials(members: Member[], from: Date): Memorial[] {
   return out.sort((a, b) => utcDay(a.solar) - utcDay(b.solar) || a.member.fullName.localeCompare(b.member.fullName))
 }
 
+/** `member`'s direct ancestors up to `maxGenerations` back (1 = parents, 2 = grandparents,
+ * 3 = great-grandparents, 4 = great-great-grandparents). Bloodline only — no in-laws. */
+export function directAncestors(members: Member[], member: Member, maxGenerations: number): Member[] {
+  const byId = new Map(members.map((m) => [m.id, m]))
+  const seen = new Set<string>([member.id])
+  const out: Member[] = []
+  let frontier = [member]
+  for (let gen = 0; gen < maxGenerations; gen++) {
+    const next: Member[] = []
+    for (const person of frontier) {
+      for (const parentId of person.parentIds) {
+        const parent = byId.get(parentId)
+        if (!parent || seen.has(parent.id)) continue
+        seen.add(parent.id)
+        out.push(parent)
+        next.push(parent)
+      }
+    }
+    frontier = next
+  }
+  return out
+}
+
 // ---- .ics export -----------------------------------------------------------------
 
 function icsDate(d: SolarDate): string {

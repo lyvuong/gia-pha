@@ -1395,3 +1395,12 @@
   flex-shrink: 0;
   text-align: right;
 }
+
+.memorials-filter {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 12px;
+  font-size: 14px;
+}

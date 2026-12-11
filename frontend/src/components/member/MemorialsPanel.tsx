@@ -1,23 +1,39 @@
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Avatar } from '../common/Avatar'
-import { buildMemorialsIcs, formatDM, formatSolar, upcomingMemorials } from '../../lib/memorial'
+import { buildMemorialsIcs, directAncestors, formatDM, formatSolar, upcomingMemorials } from '../../lib/memorial'
 import type { Member } from '../../types/models'
 
 interface MemorialsPanelProps {
   members: Member[]
+  /** The signed-in person's own profile, if linked; enables the "my ancestors only" filter. */
+  myMember: Member | null
   onSelectMember: (member: Member) => void
   onClose: () => void
 }
+
+/** Parents, grandparents, great-grandparents and great-great-grandparents. */
+const ANCESTOR_GENERATIONS = 4
+const ANCESTORS_ONLY_KEY = 'memorialsAncestorsOnly'
 
 /** How many years of anniversaries the .ics download covers. */
 const ICS_YEARS = 5
 
 const DAY_MS = 24 * 60 * 60 * 1000
 
-export function MemorialsPanel({ members, onSelectMember, onClose }: MemorialsPanelProps) {
+export function MemorialsPanel({ members, myMember, onSelectMember, onClose }: MemorialsPanelProps) {
   const { t } = useTranslation()
+  // On by default (and remembered) — most people only hold giỗ for their own direct ancestors.
+  const [ancestorsOnly, setAncestorsOnly] = useState(() => localStorage.getItem(ANCESTORS_ONLY_KEY) !== 'false')
   const now = new Date()
-  const memorials = upcomingMemorials(members, now)
+  const filterActive = ancestorsOnly && myMember != null
+  const shownMembers = filterActive ? directAncestors(members, myMember, ANCESTOR_GENERATIONS) : members
+  const memorials = upcomingMemorials(shownMembers, now)
+
+  function toggleAncestorsOnly(checked: boolean) {
+    setAncestorsOnly(checked)
+    localStorage.setItem(ANCESTORS_ONLY_KEY, String(checked))
+  }
   const todayUtc = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())
 
   function daysUntil(solar: { day: number; month: number; year: number }): number {
@@ -31,7 +47,7 @@ export function MemorialsPanel({ members, onSelectMember, onClose }: MemorialsPa
   }
 
   function download() {
-    const ics = buildMemorialsIcs(members, now, ICS_YEARS, {
+    const ics = buildMemorialsIcs(shownMembers, now, ICS_YEARS, {
       calendarName: t('memorial.calendarName'),
       summary: (name, years) =>
         years != null && years > 0 ? t('memorial.eventTitleYears', { name, count: years }) : t('memorial.eventTitle', { name }),
@@ -49,8 +65,14 @@ export function MemorialsPanel({ members, onSelectMember, onClose }: MemorialsPa
     <div className="member-detail-panel memorials-panel">
       <button type="button" className="panel-close" onClick={onClose}>×</button>
       <h2>{t('memorial.title')}</h2>
+      {myMember && (
+        <label className="checkbox-label memorials-filter">
+          <input type="checkbox" checked={ancestorsOnly} onChange={(e) => toggleAncestorsOnly(e.target.checked)} />
+          {t('memorial.ancestorsOnly')}
+        </label>
+      )}
       {memorials.length === 0 ? (
-        <p className="trash-empty">{t('memorial.empty')}</p>
+        <p className="trash-empty">{t(filterActive ? 'memorial.emptyAncestors' : 'memorial.empty')}</p>
       ) : (
         <>
           <button type="button" className="memorials-download" onClick={download}>{t('memorial.download')}</button>
