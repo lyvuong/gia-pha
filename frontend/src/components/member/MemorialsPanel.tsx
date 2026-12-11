@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Avatar } from '../common/Avatar'
 import { describeBlood, findKinship } from '../../lib/kinship'
-import { buildMemorialsIcs, directAncestors, formatDM, formatSolar, upcomingMemorials } from '../../lib/memorial'
+import { ancestorEntries, buildMemorialsIcs, type AncestorEntry, formatDM, formatSolar, upcomingMemorials } from '../../lib/memorial'
 import type { Member } from '../../types/models'
 
 interface MemorialsPanelProps {
@@ -28,20 +28,40 @@ export function MemorialsPanel({ members, myMember, onSelectMember, onClose }: M
   const [ancestorsOnly, setAncestorsOnly] = useState(() => localStorage.getItem(ANCESTORS_ONLY_KEY) !== 'false')
   const now = new Date()
   const filterActive = ancestorsOnly && myMember != null
-  const ancestors = useMemo(
-    () => (myMember ? directAncestors(members, myMember, ANCESTOR_GENERATIONS) : []),
+  const entries = useMemo(
+    () => (myMember ? ancestorEntries(members, myMember, ANCESTOR_GENERATIONS) : []),
     [members, myMember],
   )
+  const ancestors = useMemo(() => entries.map((e) => e.member), [entries])
+  const entryById = useMemo(() => new Map(entries.map((e) => [e.member.id, e])), [entries])
   const shownMembers = filterActive ? ancestors : members
   const memorials = upcomingMemorials(shownMembers, now)
   // Ancestors nobody has recorded a death date for yet — closest generation first. (A parent
   // may simply still be alive, so this is "not recorded", not "forgotten".)
   const missing = filterActive ? ancestors.filter((m) => !m.deathDate) : []
 
+  /** "Step-mother", "Paternal step-grandfather", "Bà nội kế", ... for the other spouse of one
+   * of my ancestors. */
+  function stepRelationOf(entry: AncestorEntry, member: Member): string | null {
+    if (!myMember || !member.gender) return null
+    const vi = i18n.language.startsWith('vi')
+    // Which parent's side: the first step up from me towards the ancestor they're married to.
+    const via = findKinship(members, myMember.id, entry.viaId)
+    const parentId = via.kind === 'blood' ? via.blood.pathA[1] : undefined
+    const side = members.find((m) => m.id === parentId)?.gender === 'male' ? 'paternal' : members.find((m) => m.id === parentId)?.gender === 'female' ? 'maternal' : null
+    const key = `memorial.step.${member.gender}${entry.generation}`
+    // Vietnamese grandparents are named by side (ông nội kế / ông ngoại kế).
+    let label = vi && entry.generation === 2 ? t(`${key}.${side ?? 'other'}`) : t(key)
+    if (side && entry.generation >= (vi ? 3 : 2)) label = t(`memorial.${side}`, { relation: label })
+    return label.charAt(0).toUpperCase() + label.slice(1)
+  }
+
   /** How this person is related to the signed-in member ("grandmother", "bà nội", ...), for
    * blood relatives only. */
   function relationOf(member: Member): string | null {
     if (!myMember || member.id === myMember.id) return null
+    const entry = entryById.get(member.id)
+    if (entry?.isStep) return stepRelationOf(entry, member)
     const kinship = findKinship(members, myMember.id, member.id)
     if (kinship.kind !== 'blood') return null
     let label = describeBlood(kinship.blood, members, myMember.id, member.id, i18n.language)

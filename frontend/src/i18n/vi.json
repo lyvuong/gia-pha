@@ -222,6 +222,16 @@
     "missingTitle": "Chưa ghi ngày mất ({{count}})",
     "missingHint": "Nếu người này đã mất, hãy mở hồ sơ và thêm ngày mất để ngày giỗ hiện ở danh sách trên.",
     "addDate": "Thêm ngày",
+    "step": {
+      "male1": "Cha dượng",
+      "female1": "Mẹ kế",
+      "male2": { "paternal": "Ông nội kế", "maternal": "Ông ngoại kế", "other": "Ông kế" },
+      "female2": { "paternal": "Bà nội kế", "maternal": "Bà ngoại kế", "other": "Bà kế" },
+      "male3": "Cụ ông kế",
+      "female3": "Cụ bà kế",
+      "male4": "Kỵ ông kế",
+      "female4": "Kỵ bà kế"
+    },
     "paternal": "{{relation}} bên nội",
     "maternal": "{{relation}} bên ngoại",
     "empty": "Chưa có ai được ghi ngày mất.",

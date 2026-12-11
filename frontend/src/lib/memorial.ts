@@ -83,27 +83,52 @@ export function upcomingMemorials(members: Member[], from: Date): Memorial[] {
   return out.sort((a, b) => utcDay(a.solar) - utcDay(b.solar) || a.member.fullName.localeCompare(b.member.fullName))
 }
 
+export interface AncestorEntry {
+  member: Member
+  /** 1 = parent, 2 = grandparent, ... For a step-ancestor, the generation of the blood
+   * ancestor they're married to. */
+  generation: number
+  /** A spouse of a blood ancestor who isn't a blood ancestor themself (step-mother, ...). */
+  isStep: boolean
+  /** The blood ancestor this entry is (or, for a step-ancestor, is married to). */
+  viaId: string
+}
+
 /** `member`'s direct ancestors up to `maxGenerations` back (1 = parents, 2 = grandparents,
- * 3 = great-grandparents, 4 = great-great-grandparents). Bloodline only — no in-laws. */
-export function directAncestors(members: Member[], member: Member, maxGenerations: number): Member[] {
+ * 3 = great-grandparents, 4 = great-great-grandparents), closest generation first, each
+ * followed by any step-ancestors — the other spouses of those ancestors who aren't also
+ * ancestors of `member` (a step-mother is the parent's other spouse, and so on). No in-laws. */
+export function ancestorEntries(members: Member[], member: Member, maxGenerations: number): AncestorEntry[] {
   const byId = new Map(members.map((m) => [m.id, m]))
   const seen = new Set<string>([member.id])
-  const out: Member[] = []
+  const blood: AncestorEntry[] = []
   let frontier = [member]
-  for (let gen = 0; gen < maxGenerations; gen++) {
+  for (let generation = 1; generation <= maxGenerations; generation++) {
     const next: Member[] = []
     for (const person of frontier) {
       for (const parentId of person.parentIds) {
         const parent = byId.get(parentId)
         if (!parent || seen.has(parent.id)) continue
         seen.add(parent.id)
-        out.push(parent)
+        blood.push({ member: parent, generation, isStep: false, viaId: parent.id })
         next.push(parent)
       }
     }
     frontier = next
   }
-  return out
+  const bloodIds = new Set(blood.map((e) => e.member.id))
+  const steps: AncestorEntry[] = []
+  for (const entry of blood) {
+    const spouseIds = new Set(entry.member.spouseIds)
+    for (const m of members) if (m.spouseIds.includes(entry.member.id)) spouseIds.add(m.id)
+    for (const id of spouseIds) {
+      const spouse = byId.get(id)
+      if (!spouse || bloodIds.has(spouse.id) || spouse.id === member.id || seen.has(spouse.id)) continue
+      seen.add(spouse.id)
+      steps.push({ member: spouse, generation: entry.generation, isStep: true, viaId: entry.member.id })
+    }
+  }
+  return [...blood, ...steps].sort((a, b) => a.generation - b.generation || Number(a.isStep) - Number(b.isStep))
 }
 
 // ---- .ics export -----------------------------------------------------------------

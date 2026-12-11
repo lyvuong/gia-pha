@@ -224,6 +224,16 @@
     "missingTitle": "No death date recorded ({{count}})",
     "missingHint": "If they have passed away, open them and add the date of death so their giỗ shows up above.",
     "addDate": "Add date",
+    "step": {
+      "male1": "Step-father",
+      "female1": "Step-mother",
+      "male2": "Step-grandfather",
+      "female2": "Step-grandmother",
+      "male3": "Step-great-grandfather",
+      "female3": "Step-great-grandmother",
+      "male4": "Step-great-great-grandfather",
+      "female4": "Step-great-great-grandmother"
+    },
     "paternal": "Paternal {{relation}}",
     "maternal": "Maternal {{relation}}",
     "empty": "No one has a recorded date of death yet.",
