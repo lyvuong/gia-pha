@@ -66,13 +66,14 @@ export function MemorialsPanel({ members, myMember, onSelectMember, onClose }: M
     if (kinship.kind !== 'blood') return null
     let label = describeBlood(kinship.blood, members, myMember.id, member.id, i18n.language)
     if (!label) return null
-    // Say which parent's side an ancestor is on (the first step up from me goes through my
-    // father or my mother). Parents need no side, and Vietnamese grandparents already carry
-    // nội/ngoại in their name (ông nội, bà ngoại).
+    // Say which parent's side a relative is on: the first step up from me towards them goes
+    // through my father or my mother. Parents need no side, and Vietnamese already carries it
+    // in the word itself for grandparents (ông nội, bà ngoại) and uncles/aunts (chú, cậu, dì).
+    const vi = i18n.language.startsWith('vi')
     const { stepsA, stepsB, pathA } = kinship.blood
-    const parent = stepsB === 0 ? members.find((m) => m.id === pathA[1]) : undefined
-    const minSteps = i18n.language.startsWith('vi') ? 3 : 2
-    if (parent?.gender && stepsA >= minSteps) {
+    const needsSide = stepsB === 0 ? stepsA >= (vi ? 3 : 2) : !vi && stepsA >= 2
+    const parent = needsSide ? members.find((m) => m.id === pathA[1]) : undefined
+    if (parent?.gender) {
       label = t(parent.gender === 'male' ? 'memorial.paternal' : 'memorial.maternal', { relation: label })
     }
     return label.charAt(0).toUpperCase() + label.slice(1)
