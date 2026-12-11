@@ -1,6 +1,7 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Avatar } from '../common/Avatar'
+import { describeBlood, findKinship } from '../../lib/kinship'
 import { buildMemorialsIcs, directAncestors, formatDM, formatSolar, upcomingMemorials } from '../../lib/memorial'
 import type { Member } from '../../types/models'
 
@@ -22,13 +23,30 @@ const ICS_YEARS = 5
 const DAY_MS = 24 * 60 * 60 * 1000
 
 export function MemorialsPanel({ members, myMember, onSelectMember, onClose }: MemorialsPanelProps) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   // On by default (and remembered) — most people only hold giỗ for their own direct ancestors.
   const [ancestorsOnly, setAncestorsOnly] = useState(() => localStorage.getItem(ANCESTORS_ONLY_KEY) !== 'false')
   const now = new Date()
   const filterActive = ancestorsOnly && myMember != null
-  const shownMembers = filterActive ? directAncestors(members, myMember, ANCESTOR_GENERATIONS) : members
+  const ancestors = useMemo(
+    () => (myMember ? directAncestors(members, myMember, ANCESTOR_GENERATIONS) : []),
+    [members, myMember],
+  )
+  const shownMembers = filterActive ? ancestors : members
   const memorials = upcomingMemorials(shownMembers, now)
+  // Ancestors nobody has recorded a death date for yet — closest generation first. (A parent
+  // may simply still be alive, so this is "not recorded", not "forgotten".)
+  const missing = filterActive ? ancestors.filter((m) => !m.deathDate) : []
+
+  /** How this person is related to the signed-in member ("grandmother", "bà nội", ...), for
+   * blood relatives only. */
+  function relationOf(member: Member): string | null {
+    if (!myMember || member.id === myMember.id) return null
+    const kinship = findKinship(members, myMember.id, member.id)
+    if (kinship.kind !== 'blood') return null
+    const label = describeBlood(kinship.blood, members, myMember.id, member.id, i18n.language)
+    return label ? label.charAt(0).toUpperCase() + label.slice(1) : null
+  }
 
   function toggleAncestorsOnly(checked: boolean) {
     setAncestorsOnly(checked)
@@ -83,17 +101,39 @@ export function MemorialsPanel({ members, myMember, onSelectMember, onClose }: M
                   <Avatar name={m.member.fullName} photoUrl={m.member.photoUrl} size={36} />
                   <span className="memorial-info">
                     <span className="memorial-name">{m.member.fullName}</span>
+                    {relationOf(m.member) && <span className="memorial-relation">{relationOf(m.member)}</span>}
+                    <span className="memorial-solar">{formatSolar(m.solar)}</span>
                     <span className="memorial-dates">
-                      {formatSolar(m.solar)} · {t('memorial.lunarDay', { date: formatDM(m.lunar.day, m.lunar.month) })}
+                      {t('memorial.lunarDay', { date: formatDM(m.lunar.day, m.lunar.month) })}
                       {m.yearsSince != null && m.yearsSince > 0 && ` · ${t('memorial.years', { count: m.yearsSince })}`}
                     </span>
                   </span>
-                  <span className="memorial-when">{whenLabel(daysUntil(m.solar))}</span>
+                  <span className={`memorial-when${daysUntil(m.solar) <= 7 ? ' memorial-when-soon' : ''}`}>{whenLabel(daysUntil(m.solar))}</span>
                 </button>
               </li>
             ))}
           </ul>
         </>
+      )}
+      {missing.length > 0 && (
+        <section className="memorial-missing">
+          <h3>{t('memorial.missingTitle', { count: missing.length })}</h3>
+          <p className="memorial-missing-hint">{t('memorial.missingHint')}</p>
+          <ul className="memorial-list">
+            {missing.map((member) => (
+              <li key={member.id}>
+                <button type="button" className="memorial-row memorial-row-missing" onClick={() => onSelectMember(member)}>
+                  <Avatar name={member.fullName} photoUrl={member.photoUrl} size={36} />
+                  <span className="memorial-info">
+                    <span className="memorial-name">{member.fullName}</span>
+                    {relationOf(member) && <span className="memorial-relation">{relationOf(member)}</span>}
+                  </span>
+                  <span className="memorial-when">{t('memorial.addDate')}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
     </div>
   )

@@ -219,6 +219,9 @@
   },
   "memorial": {
     "title": "Ngày giỗ sắp tới",
+    "missingTitle": "Chưa ghi ngày mất ({{count}})",
+    "missingHint": "Nếu người này đã mất, hãy mở hồ sơ và thêm ngày mất để ngày giỗ hiện ở danh sách trên.",
+    "addDate": "Thêm ngày",
     "empty": "Chưa có ai được ghi ngày mất.",
     "ancestorsOnly": "Chỉ tổ tiên trực hệ của tôi: cha mẹ, ông bà, cụ, kỵ",
     "emptyAncestors": "Chưa có tổ tiên trực hệ nào của bạn (đến đời kỵ) được ghi ngày mất.",
