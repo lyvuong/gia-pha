@@ -5,6 +5,8 @@ import { Markdown } from '../common/Markdown'
 import { PlaceLink } from '../common/PlaceLink'
 import { generateBio } from '../../lib/generateBio'
 import { formatDate } from '../../lib/formatDate'
+import { solarToLunar } from '../../lib/lunar'
+import { formatDM, formatSolar, nextAnniversary } from '../../lib/memorial'
 import { compareSiblingDisplayOrder, coSpouses, siblingGroupKey } from '../../lib/treeLayout'
 import { trashMember, updateMember } from '../../hooks/useMembers'
 import type { GiaPha, Member } from '../../types/models'
@@ -106,6 +108,9 @@ export function MemberDetailPanel({ giaPha, member, members, currentUid, editorN
   )
   const isLongBio = bio.length > LONG_BIO_CHARS || bio.split('\n').length > LONG_BIO_LINES
   const lastEditorName = editorNames[member.lastEditedBy] ?? member.lastEditedBy
+  // Next death anniversary (giỗ) on the solar calendar, with its lunar date alongside.
+  const nextGio = member.deathDate ? nextAnniversary(member.deathDate, new Date()) : null
+  const nextGioLunar = nextGio ? solarToLunar(nextGio.day, nextGio.month, nextGio.year) : null
 
   // Full siblings, or, when one of `member`'s parents is one of a remarried anchor's
   // several spouses, every child of *any* of that anchor's spouses (see
@@ -160,6 +165,12 @@ export function MemberDetailPanel({ giaPha, member, members, currentUid, editorN
             <dd>{n.value}</dd>
           </Fragment>
         ))}
+        {nextGio && nextGioLunar && (
+          <>
+            <dt>{t('member.memorialLabel')}</dt>
+            <dd>{t('member.memorialNext', { solar: formatSolar(nextGio), lunar: formatDM(nextGioLunar.day, nextGioLunar.month) })}</dd>
+          </>
+        )}
         {member.placeOfBirth && (
           <>
             <dt>{t('member.placeOfBirth')}</dt>

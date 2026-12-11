@@ -34,11 +34,17 @@ function toPartialDate(value: unknown): PartialDate | null {
   if (typeof value === 'string') {
     const [y, m, d] = value.split('-').map(Number)
     if (!y || !m || !d) return null
-    return { day: d, month: m, year: y, isLunar: false }
+    return { day: d, month: m, year: y, isLunar: false, isLeapMonth: false }
   }
   const obj = value as Partial<PartialDate>
   if (typeof obj.day !== 'number' || typeof obj.month !== 'number') return null
-  return { day: obj.day, month: obj.month, year: typeof obj.year === 'number' ? obj.year : null, isLunar: obj.isLunar === true }
+  return {
+    day: obj.day,
+    month: obj.month,
+    year: typeof obj.year === 'number' ? obj.year : null,
+    isLunar: obj.isLunar === true,
+    isLeapMonth: obj.isLunar === true && obj.isLeapMonth === true,
+  }
 }
 
 function fromDoc(id: string, data: Record<string, unknown>): Member {

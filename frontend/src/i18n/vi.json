@@ -138,6 +138,12 @@
     "month": "Tháng",
     "yearOptional": "Năm (không bắt buộc)",
     "lunarCalendar": "Âm lịch",
+    "leapMonth": "Tháng nhuận",
+    "deathSolarHint": "Ngày mất theo dương lịch: {{date}}",
+    "deathLunarHint": "Ngày mất theo âm lịch: {{date}}",
+    "impossibleLunarDate": "Ngày âm lịch này không tồn tại. Hãy kiểm tra lại ngày, tháng, năm và tháng nhuận.",
+    "memorialLabel": "Ngày giỗ",
+    "memorialNext": "{{solar}} dương lịch (âm lịch {{lunar}})",
     "placeOfBirth": "Nơi sinh",
     "queQuan": "Quê quán",
     "occupation": "Nghề nghiệp",
@@ -208,7 +214,23 @@
     "occupation": "Nghề nghiệp: {{occupation}}",
     "achievements": "Thành tựu: {{list}}",
     "diedOn": "Kỵ Nhật {{date}}",
-    "lunarDateSuffix": "{{date}} (âm lịch)"
+    "lunarDateSuffix": "{{date}} (âm lịch)",
+    "lunarDateWithSolar": "{{date}} (âm lịch, {{solar}} dương lịch)"
+  },
+  "memorial": {
+    "title": "Ngày giỗ sắp tới",
+    "empty": "Chưa có ai được ghi ngày mất.",
+    "today": "Hôm nay",
+    "tomorrow": "Ngày mai",
+    "inDays": "Còn {{count}} ngày",
+    "years": "{{count}} năm",
+    "lunarDay": "Âm lịch {{date}}",
+    "download": "Thêm vào lịch (.ics)",
+    "calendarName": "Ngày giỗ",
+    "eventTitle": "Giỗ {{name}}",
+    "eventTitleYears": "Giỗ {{name}} ({{count}} năm)",
+    "eventLunar": "Ngày âm lịch: {{date}}",
+    "open": "Ngày giỗ"
   },
   "pdf": {
     "generatedOn": "Tạo ngày {{date}}",

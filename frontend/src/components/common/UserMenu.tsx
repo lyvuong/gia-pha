@@ -13,12 +13,14 @@ interface UserMenuProps {
   onOpenProfile?: () => void
   /** When given, the menu offers managing the phone numbers that may join without approval. */
   onOpenInviteByPhone?: () => void
+  /** When given, the menu offers the list of upcoming death anniversaries (giỗ). */
+  onOpenMemorials?: () => void
   /** The name to show instead of the sign-in name (e.g. the tree profile the person linked to). */
   displayName?: string
   trashCount?: number
 }
 
-export function UserMenu({ inviteLink, onOpenTrash, onOpenProfile, onOpenInviteByPhone, displayName, trashCount = 0 }: UserMenuProps) {
+export function UserMenu({ inviteLink, onOpenTrash, onOpenProfile, onOpenInviteByPhone, onOpenMemorials, displayName, trashCount = 0 }: UserMenuProps) {
   const { t } = useTranslation()
   const { user, signOut } = useAuth()
   const [open, setOpen] = useState(false)
@@ -105,6 +107,19 @@ export function UserMenu({ inviteLink, onOpenTrash, onOpenProfile, onOpenInviteB
               }}
             >
               {t('tree.allowedButton')}
+            </button>
+          )}
+          {onOpenMemorials && (
+            <button
+              type="button"
+              role="menuitem"
+              className="user-menu-item"
+              onClick={() => {
+                setOpen(false)
+                onOpenMemorials()
+              }}
+            >
+              {t('memorial.open')}
             </button>
           )}
           {onOpenTrash && (

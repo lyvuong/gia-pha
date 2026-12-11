@@ -1,5 +1,6 @@
 import type { TFunction } from 'i18next'
 import type { Education, Member, PartialDate } from '../types/models'
+import { deathSolarEquivalent, formatSolar } from './memorial'
 
 function yearOf(dateStr: string): string {
   const year = dateStr.split('-')[0]
@@ -9,7 +10,12 @@ function yearOf(dateStr: string): string {
 function formatDeathDate(date: PartialDate, t: TFunction): string {
   const dayMonth = `${date.day}/${date.month}`
   const withYear = date.year != null ? `${dayMonth}/${date.year}` : dayMonth
-  return date.isLunar ? t('bio.lunarDateSuffix', { date: withYear }) : withYear
+  if (!date.isLunar) return withYear
+  // With a known year the solar day can be worked out, which is what most relatives
+  // will actually recognise.
+  const solar = deathSolarEquivalent(date)
+  if (solar) return t('bio.lunarDateWithSolar', { date: withYear, solar: formatSolar(solar) })
+  return t('bio.lunarDateSuffix', { date: withYear })
 }
 
 function formatEducationEntry(entry: Education, t: TFunction): string {

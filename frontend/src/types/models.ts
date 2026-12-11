@@ -40,6 +40,9 @@ export interface PartialDate {
   month: number
   year: number | null
   isLunar: boolean
+  /** Only meaningful for a lunar date with a known year: the death fell in a leap month
+   * (tháng nhuận). Anniversaries (giỗ) are always held in the regular month regardless. */
+  isLeapMonth: boolean
 }
 
 export interface Member {

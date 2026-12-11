@@ -140,6 +140,12 @@
     "month": "Month",
     "yearOptional": "Year (optional)",
     "lunarCalendar": "Lunar calendar",
+    "leapMonth": "Leap month",
+    "deathSolarHint": "Solar date of death: {{date}}",
+    "deathLunarHint": "Lunar date of death: {{date}}",
+    "impossibleLunarDate": "This lunar date doesn't exist. Check the day, month, year and leap month.",
+    "memorialLabel": "Death anniversary",
+    "memorialNext": "{{solar}} (lunar {{lunar}})",
     "placeOfBirth": "Place of birth",
     "queQuan": "Ancestral hometown",
     "occupation": "Occupation",
@@ -210,7 +216,23 @@
     "occupation": "Occupation: {{occupation}}",
     "achievements": "Achievements: {{list}}",
     "diedOn": "Died on {{date}}",
-    "lunarDateSuffix": "{{date}} (lunar calendar)"
+    "lunarDateSuffix": "{{date}} (lunar calendar)",
+    "lunarDateWithSolar": "{{date}} (lunar calendar, {{solar}} solar)"
+  },
+  "memorial": {
+    "title": "Upcoming death anniversaries",
+    "empty": "No one has a recorded date of death yet.",
+    "today": "Today",
+    "tomorrow": "Tomorrow",
+    "inDays": "In {{count}} days",
+    "years": "{{count}} years",
+    "lunarDay": "Lunar {{date}}",
+    "download": "Add to calendar (.ics)",
+    "calendarName": "Death anniversaries",
+    "eventTitle": "Death anniversary: {{name}}",
+    "eventTitleYears": "Death anniversary: {{name}} ({{count}} years)",
+    "eventLunar": "Lunar date: {{date}}",
+    "open": "Death anniversaries"
   },
   "pdf": {
     "generatedOn": "Generated on {{date}}",

@@ -2,6 +2,8 @@ import { useRef, useState, type ChangeEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { addMember, updateMember } from '../../hooks/useMembers'
 import { NAME_LABELS, type Education, type Member, type NameEntry, type NewMember, type PartialDate } from '../../types/models'
+import { solarToLunar } from '../../lib/lunar'
+import { deathSolarEquivalent, formatLunar, formatSolar } from '../../lib/memorial'
 import { Markdown } from '../common/Markdown'
 import { TrashIcon } from '../common/icons'
 import { PhotoUploader } from './PhotoUploader'
@@ -86,6 +88,22 @@ export function MemberEditForm({ giaPhaId, member, members, currentUid, initialD
   const [deathMonth, setDeathMonth] = useState(initialDeathDate ? String(initialDeathDate.month) : '')
   const [deathYear, setDeathYear] = useState(initialDeathDate?.year != null ? String(initialDeathDate.year) : '')
   const [deathIsLunar, setDeathIsLunar] = useState(initialDeathDate?.isLunar ?? false)
+  const [deathIsLeap, setDeathIsLeap] = useState(initialDeathDate?.isLeapMonth ?? false)
+
+  // Live cross-calendar hint under the death date, and a flag for lunar dates that can't exist.
+  let deathHint: { text: string; error: boolean } | null = null
+  const deathYearKnown = draft.deathDate?.year ?? null
+  if (draft.deathDate && deathYearKnown != null) {
+    const dd = draft.deathDate
+    if (dd.isLunar) {
+      const solar = deathSolarEquivalent(dd)
+      deathHint = solar
+        ? { text: t('member.deathSolarHint', { date: formatSolar(solar) }), error: false }
+        : { text: t('member.impossibleLunarDate'), error: true }
+    } else if (new Date(deathYearKnown, dd.month - 1, dd.day).getMonth() === dd.month - 1) {
+      deathHint = { text: t('member.deathLunarHint', { date: formatLunar(solarToLunar(dd.day, dd.month, deathYearKnown)) }), error: false }
+    }
+  }
 
   const otherMembers = members.filter((m) => m.id !== member?.id)
   // A parent, spouse, and child are mutually exclusive relationships — cross out
@@ -124,11 +142,11 @@ export function MemberEditForm({ giaPhaId, member, members, currentUid, initialD
     }
   }
 
-  function syncDeathDate(day: string, month: string, year: string, isLunar: boolean) {
+  function syncDeathDate(day: string, month: string, year: string, isLunar: boolean, isLeap: boolean) {
     const d = Number(day)
     const m = Number(month)
     const y = year ? Number(year) : null
-    const next: PartialDate | null = d && m ? { day: d, month: m, year: y, isLunar } : null
+    const next: PartialDate | null = d && m ? { day: d, month: m, year: y, isLunar, isLeapMonth: isLunar && y != null && isLeap } : null
     updateField('deathDate', next)
   }
 
@@ -277,7 +295,7 @@ export function MemberEditForm({ giaPhaId, member, members, currentUid, initialD
             value={deathDay}
             onChange={(e) => {
               setDeathDay(e.target.value)
-              syncDeathDate(e.target.value, deathMonth, deathYear, deathIsLunar)
+              syncDeathDate(e.target.value, deathMonth, deathYear, deathIsLunar, deathIsLeap)
             }}
           />
           <input
@@ -288,7 +306,7 @@ export function MemberEditForm({ giaPhaId, member, members, currentUid, initialD
             value={deathMonth}
             onChange={(e) => {
               setDeathMonth(e.target.value)
-              syncDeathDate(deathDay, e.target.value, deathYear, deathIsLunar)
+              syncDeathDate(deathDay, e.target.value, deathYear, deathIsLunar, deathIsLeap)
             }}
           />
           <input
@@ -297,7 +315,7 @@ export function MemberEditForm({ giaPhaId, member, members, currentUid, initialD
             value={deathYear}
             onChange={(e) => {
               setDeathYear(e.target.value)
-              syncDeathDate(deathDay, deathMonth, e.target.value, deathIsLunar)
+              syncDeathDate(deathDay, deathMonth, e.target.value, deathIsLunar, deathIsLeap)
             }}
           />
         </div>
@@ -307,11 +325,25 @@ export function MemberEditForm({ giaPhaId, member, members, currentUid, initialD
             checked={deathIsLunar}
             onChange={(e) => {
               setDeathIsLunar(e.target.checked)
-              syncDeathDate(deathDay, deathMonth, deathYear, e.target.checked)
+              syncDeathDate(deathDay, deathMonth, deathYear, e.target.checked, deathIsLeap)
             }}
           />
           {t('member.lunarCalendar')}
         </label>
+        {deathIsLunar && deathYear && (
+          <label className="checkbox-label">
+            <input
+              type="checkbox"
+              checked={deathIsLeap}
+              onChange={(e) => {
+                setDeathIsLeap(e.target.checked)
+                syncDeathDate(deathDay, deathMonth, deathYear, deathIsLunar, e.target.checked)
+              }}
+            />
+            {t('member.leapMonth')}
+          </label>
+        )}
+        {deathHint && <p className={`death-date-hint${deathHint.error ? ' death-date-hint-error' : ''}`}>{deathHint.text}</p>}
       </fieldset>
 
       <label>

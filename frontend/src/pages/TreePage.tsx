@@ -14,6 +14,7 @@ import { AllowedPhonesPanel } from '../components/member/AllowedPhonesPanel'
 import { JoinRequestsPanel } from '../components/member/JoinRequestsPanel'
 import { MyProfilePanel } from '../components/member/MyProfilePanel'
 import { MemberEditForm } from '../components/member/MemberEditForm'
+import { MemorialsPanel } from '../components/member/MemorialsPanel'
 import { TrashPanel } from '../components/member/TrashPanel'
 import { PdfExportButton } from '../components/pdf/PdfExportButton'
 import { KinshipSummary } from '../components/tree/KinshipSummary'
@@ -55,6 +56,7 @@ export function TreePage() {
   const [showingTrash, setShowingTrash] = useState(false)
   const [showingRequests, setShowingRequests] = useState(false)
   const [showingAllowed, setShowingAllowed] = useState(false)
+  const [showingMemorials, setShowingMemorials] = useState(false)
   // Asks a member who they are in the tree until they answer (or dismiss it for this visit).
   const [profilePromptDismissed, setProfilePromptDismissed] = useState(false)
   const [showingProfilePicker, setShowingProfilePicker] = useState(false)
@@ -121,6 +123,7 @@ export function TreePage() {
    * and re-center the chart (and the search bar's name) on them. */
   function focusMember(m: Member) {
     setShowingTrash(false)
+    setShowingMemorials(false)
     setShowingRequests(false)
     setSelectedMember(m)
     showChartFor(m.id)
@@ -163,6 +166,7 @@ export function TreePage() {
     }
     setAdding(false)
     setShowingTrash(false)
+    setShowingMemorials(false)
     setShowingRequests(false)
     setShowingAllowed(false)
     setShowingProfilePicker(false)
@@ -292,6 +296,7 @@ export function TreePage() {
           className="icon-button"
           onClick={() => {
             setShowingTrash(false)
+            setShowingMemorials(false)
             setShowingRequests(false)
             setAdding(true)
           }}
@@ -308,6 +313,7 @@ export function TreePage() {
               setSelectedMember(null)
               setAdding(false)
               setShowingTrash(false)
+              setShowingMemorials(false)
               setShowingRequests(true)
             }}
             title={t('tree.requests')}
@@ -337,6 +343,7 @@ export function TreePage() {
             setSelectedMember(null)
             setAdding(false)
             setShowingTrash(false)
+            setShowingMemorials(false)
             setShowingRequests(false)
             setShowingProfilePicker(false)
             setShowingAllowed(true)
@@ -346,7 +353,17 @@ export function TreePage() {
             setAdding(false)
             setShowingRequests(false)
             setShowingAllowed(false)
+            setShowingMemorials(false)
             setShowingTrash(true)
+          }}
+          onOpenMemorials={() => {
+            setSelectedMember(null)
+            setAdding(false)
+            setShowingTrash(false)
+            setShowingRequests(false)
+            setShowingAllowed(false)
+            setShowingProfilePicker(false)
+            setShowingMemorials(true)
           }}
         />
       </header>
@@ -364,6 +381,7 @@ export function TreePage() {
           viewKey={`${rootId ?? ''}:${rootId ? chartType : 'full'}:${chartType === 'extended' ? extendedReach : ''}:${chartType === 'kinship' ? targetId ?? '' : ''}`}
           onSelectMember={(m) => {
             setShowingTrash(false)
+            setShowingMemorials(false)
             setShowingRequests(false)
             setSelectedMember(m)
             // Only the first pick fills the search bar and chooses the chart; after that a click just opens the details.
@@ -405,7 +423,7 @@ export function TreePage() {
           />
         )}
 
-        {!showProfilePicker && !adding && !showingTrash && !showingRequests && selectedMember && (
+        {!showProfilePicker && !adding && !showingTrash && !showingRequests && !showingMemorials && selectedMember && (
           <MemberDetailPanel
             giaPha={giaPha}
             member={selectedMember}
@@ -416,6 +434,17 @@ export function TreePage() {
             onDeleted={() => setSelectedMember(null)}
             onViewPedigree={() => showChartFor(selectedMember.id, 'pedigree')}
             onViewDescendants={() => showChartFor(selectedMember.id, 'descendant')}
+          />
+        )}
+
+        {showingMemorials && (
+          <MemorialsPanel
+            members={members}
+            onSelectMember={(m) => {
+              setShowingMemorials(false)
+              setSelectedMember(m)
+            }}
+            onClose={() => setShowingMemorials(false)}
           />
         )}
 
