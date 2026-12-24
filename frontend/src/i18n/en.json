@@ -220,7 +220,7 @@
     "lunarDateWithSolar": "{{date}} (lunar calendar, {{solar}} solar)"
   },
   "memorial": {
-    "title": "Upcoming death anniversaries",
+    "title": "Upcoming Memorials (Giỗ)",
     "missingTitle": "No death date recorded ({{count}})",
     "missingHint": "If they have passed away, open them and add the date of death so their giỗ shows up above.",
     "addDate": "Add date",
@@ -245,11 +245,11 @@
     "years": "{{count}} years",
     "lunarDay": "Lunar {{date}}",
     "download": "Add to calendar (.ics)",
-    "calendarName": "Death anniversaries",
+    "calendarName": "Upcoming Memorials (Giỗ)",
     "eventTitle": "Death anniversary: {{name}}",
     "eventTitleYears": "Death anniversary: {{name}} ({{count}} years)",
     "eventLunar": "Lunar date: {{date}}",
-    "open": "Death anniversaries"
+    "open": "Upcoming Memorials (Giỗ)"
   },
   "pdf": {
     "generatedOn": "Generated on {{date}}",
